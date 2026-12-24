@@ -4,6 +4,100 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>До Нового 2027 года</title>
+
+<!-- ===== Эльф возле дома (рисованный CSS) ===== -->
+<style>
+  .elf-near-house {
+    position: absolute;
+    left: calc(50% + 180px);   /* сдвиг от центра: подберите под свой дом */
+    bottom: 90px;              /* высота над низом сцены */
+    width: 90px;
+    height: 150px;
+    z-index: 5;                /* как у дома: больше — перед, меньше — позади */
+    animation: elfIdle 2.6s ease-in-out infinite;
+    transform-origin: bottom center;
+    cursor: pointer;
+    filter: drop-shadow(0 6px 10px rgba(0,0,0,.35));
+  }
+  @keyframes elfIdle {
+    0%, 100% { transform: translateY(0) }
+    50%      { transform: translateY(-5px) }
+  }
+
+  /* Шапка */
+  .eh-hat { position:absolute; top:0; left:26px; width:38px; height:26px;
+    background:#c62828; border-radius:18px 4px 0 0;
+    transform: rotate(-14deg); z-index:3; }
+  .eh-hat::before { content:''; position:absolute; bottom:-6px; left:-4px;
+    width:44px; height:12px; background:#fff; border-radius:8px; }
+  .eh-hat::after { content:''; position:absolute; top:-9px; right:-6px;
+    width:16px; height:16px; background:#fff; border-radius:50%; }
+
+  /* Голова */
+  .eh-head { position:absolute; top:20px; left:24px; width:42px; height:40px;
+    background:#f7c9a3; border-radius:50%; z-index:2; }
+  .eh-head::before, .eh-head::after { content:''; position:absolute; top:16px;
+    width:6px; height:6px; background:#3e2723; border-radius:50%; }
+  .eh-head::before { left:9px } .eh-head::after { right:9px }
+  .eh-ear { position:absolute; top:36px; width:10px; height:16px;
+    background:#f7c9a3; clip-path: polygon(0 0, 100% 50%, 0 100%); z-index:1; }
+  .eh-ear.l { left:16px } .eh-ear.r { left:64px; transform: scaleX(-1) }
+
+  /* Туловище */
+  .eh-body { position:absolute; top:58px; left:20px; width:50px; height:52px;
+    background:#2e7d32; border-radius:20px 20px 8px 8px; z-index:2; }
+  .eh-belt { position:absolute; top:84px; left:18px; width:54px; height:9px;
+    background:#4e342e; z-index:3; }
+  .eh-buckle { position:absolute; top:82px; left:40px; width:11px; height:13px;
+    background:#fdd835; border-radius:2px; z-index:4; }
+
+  /* Руки: правая машет */
+  .eh-arm { position:absolute; width:12px; height:38px; background:#2e7d32;
+    border-radius:8px; top:60px; z-index:1; }
+  .eh-arm.l { left:8px; transform: rotate(14deg) }
+  .eh-arm.r { left:70px; transform-origin: top center;
+    animation: elfWave 1.4s ease-in-out infinite; }
+  @keyframes elfWave {
+    0%,100% { transform: rotate(-30deg) }
+    50%     { transform: rotate(15deg) }
+  }
+  .eh-mitten { position:absolute; bottom:-8px; left:-2px; width:16px; height:16px;
+    background:#fff; border-radius:50% }
+
+  /* Ноги */
+  .eh-leg { position:absolute; top:108px; width:12px; height:24px;
+    background:#c62828; border-radius:0 0 4px 4px; }
+  .eh-leg.l { left:26px } .eh-leg.r { left:52px }
+  .eh-shoe { position:absolute; bottom:-6px; width:20px; height:10px;
+    background:#212121; border-radius:10px 10px 4px 6px; }
+  .eh-leg.l .eh-shoe { left:-8px } .eh-leg.r .eh-shoe { left:-2px }
+
+  /* Подарок в руке */
+  .eh-gift { position:absolute; left:64px; top:104px; width:26px; height:22px;
+    background:#d32f2f; border-radius:3px; z-index:3;
+    animation: elfBob 2.6s ease-in-out infinite; }
+  .eh-gift::before { content:''; position:absolute; left:10px; top:0;
+    width:6px; height:22px; background:#fdd835 }
+  .eh-gift::after { content:''; position:absolute; top:-8px; left:6px;
+    width:6px; height:10px; background:#fdd835; clip-path: polygon(0 100%, 50% 0, 100% 100%); }
+  @keyframes elfBob { 0%,100%{transform:rotate(0)} 50%{transform:rotate(6deg)} }
+</style>
+
+<div class="elf-near-house" title="Привет!">
+  <div class="eh-hat"></div>
+  <div class="eh-head"></div>
+  <div class="eh-ear l"></div><div class="eh-ear r"></div>
+  <div class="eh-body"></div>
+  <div class="eh-belt"></div><div class="eh-buckle"></div>
+  <div class="eh-arm l"></div>
+  <div class="eh-arm r"><span class="eh-mitten"></span></div>
+  <div class="eh-leg l"><span class="eh-shoe"></span></div>
+  <div class="eh-leg r"><span class="eh-shoe"></span></div>
+  <div class="eh-gift"></div>
+</div>
+<!-- ===== Конец эльфа ===== -->
+
+
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
   html, body { width:100%; height:100%; overflow:hidden; }
@@ -1106,6 +1200,8 @@
   }, 'gold');
 
 })();
+
+
 </script>
 </body>
 </html>
