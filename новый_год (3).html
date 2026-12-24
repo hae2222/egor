@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>До Нового 2027 года</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { width:100%; height:100%; overflow:hidden; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: linear-gradient(180deg, #070b22 0%, #10173d 45%, #1d2657 75%, #2b3768 100%);
+    color:#fff;
+  }
+
+  /* ---------- звёзды и луна ---------- */
+  #stars { position:fixed; inset:0; z-index:0; pointer-events:none; }
+  .star { position:absolute; width:2px; height:2px; border-radius:50%; background:#fff; opacity:.7; animation: twinkle 3s infinite ease-in-out; }
+  @keyframes twinkle { 0%,100%{opacity:.2;} 50%{opacity:.95;} }
+  #moon {
+    position:fixed; top:6%; right:8%; width:90px; height:90px; border-radius:50%;
+    background: radial-gradient(circle at 35% 35%, #fffbe8, #f4e9c8 60%, #e8d9a8);
+    box-shadow: 0 0 60px 24px rgba(255,248,210,.28);
+    z-index:0; pointer-events:none;
+  }
+
+  /* ---------- сцена с домом ---------- */
+  #scene { position:fixed; left:0; right:0; bottom:0; z-index:1; pointer-events:none; }
+  #scene svg { display:block; width:100%; height:auto; }
+  .win-glow { animation: flick 2.4s infinite ease-in-out; }
+  .win-glow.d2 { animation-delay:.9s; }
+  .win-glow.d3 { animation-delay:1.6s; }
+  @keyframes flick { 0%,100%{opacity:1;} 45%{opacity:.55;} 60%{opacity:.9;} 80%{opacity:.6;} }
+  .smoke { opacity:0; animation: smoke 5s infinite linear; }
+  .smoke.s2 { animation-delay:1.6s; }
+  .smoke.s3 { animation-delay:3.2s; }
+  @keyframes smoke {
+    0% { transform:translate(0,0) scale(.6); opacity:0; }
+    15% { opacity:.5; }
+    100% { transform:translate(26px,-90px) scale(2.1); opacity:0; }
+  }
+  .lamp-glow { animation: flick 3.2s infinite ease-in-out; animation-delay:1.2s; }
+  .garl-bulb { animation: bulb 1.6s infinite ease-in-out; }
+  .garl-bulb.b2 { animation-delay:.4s; } .garl-bulb.b3 { animation-delay:.8s; }
+  .garl-bulb.b4 { animation-delay:1.2s; } .garl-bulb.b5 { animation-delay:1.9s; }
+  @keyframes bulb { 0%,100%{opacity:1;} 50%{opacity:.35;} }
+  .sman { animation: sman-bob 4s infinite ease-in-out; }
+  @keyframes sman-bob { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-3px);} }
+
+  /* ---------- гирлянда сверху ---------- */
+  #garland {
+    position:fixed; top:0; left:0; right:0; z-index:6; pointer-events:none;
+    display:flex; justify-content:space-around; padding:6px 10px 0;
+  }
+  #garland span {
+    width:12px; height:12px; border-radius:50%;
+    box-shadow:0 0 10px 3px currentColor; animation: bulb 1.4s infinite ease-in-out;
+  }
+
+  /* ---------- канвы ---------- */
+  #snow-canvas, #fx-canvas { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; }
+  #snow-canvas { z-index:2; }
+  #fx-canvas { z-index:3; }
+
+  /* ---------- слой украшений ---------- */
+  #decor-layer { position:fixed; inset:0; z-index:4; pointer-events:none; }
+  #decor-layer.active { pointer-events:auto; cursor:crosshair; }
+  .orn {
+    position:absolute; transform:translate(-50%,-50%); user-select:none; cursor:grab;
+    filter: drop-shadow(0 0 5px rgba(255,209,102,.6));
+    line-height:1;
+  }
+
+  /* ---------- центральная панель ---------- */
+  #center-panel {
+    position:fixed; top:16%; left:50%; transform:translateX(-50%);
+    z-index:5; text-align:center; width:min(620px, 92vw);
+    background:rgba(12,17,45,.55); border:1px solid rgba(255,255,255,.18);
+    border-radius:22px; padding:18px 22px 22px; backdrop-filter:blur(4px);
+    box-shadow:0 8px 40px rgba(0,0,0,.45);
+  }
+  body.gold #center-panel { border-color:#ffd166; box-shadow:0 0 40px rgba(255,209,102,.5); }
+  .title { font-size:20px; letter-spacing:1px; color:#ffd166; margin-bottom:12px; }
+  #counter { display:flex; justify-content:center; gap:14px; flex-wrap:wrap; }
+  .cd-box {
+    background:linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.04));
+    border:1px solid rgba(255,255,255,.25); border-radius:14px;
+    min-width:86px; padding:10px 8px;
+  }
+  body.gold .cd-box { border-color:#ffd166; }
+  .cd-num { font-size:40px; font-weight:800; color:#fff; font-variant-numeric:tabular-nums; }
+  body.gold .cd-num { color:#ffd166; text-shadow:0 0 14px rgba(255,209,102,.8); }
+  .cd-lab { font-size:12px; color:#bcd; text-transform:uppercase; letter-spacing:1px; }
+  #cd-done { display:none; font-size:30px; color:#ffd166; font-weight:800; padding:20px 0; }
+
+  /* ---------- желания-гирлянда ---------- */
+  #wish-list { list-style:none; margin-top:14px; display:flex; flex-wrap:wrap; gap:10px; justify-content:center; }
+  .wish-item {
+    position:relative; padding:9px 30px 9px 14px; cursor:pointer;
+    background:rgba(255,255,255,.09); border:1px solid rgba(255,255,255,.25);
+    border-radius:16px; font-size:14px; animation: bulb 3s infinite ease-in-out;
+  }
+  .wish-item::before {
+    content:''; position:absolute; top:-11px; left:50%; width:2px; height:11px; background:#ffd166;
+  }
+  .wish-item.done { opacity:.55; text-decoration:line-through; border-color:#7ee081; }
+  .wish-x {
+    position:absolute; right:6px; top:50%; transform:translateY(-50%);
+    background:none; border:none; color:#ffb3b3; font-size:15px; cursor:pointer;
+  }
+
+  /* ---------- боковые панели ---------- */
+  .panel {
+    position:fixed; z-index:7; width:212px;
+    background:rgba(12,17,45,.72); border:1px solid rgba(255,255,255,.2);
+    border-radius:16px; padding:12px; backdrop-filter:blur(4px);
+    box-shadow:0 6px 26px rgba(0,0,0,.4);
+  }
+  body.gold .panel { border-color:#ffd166; }
+  #decor-panel { left:12px; top:70px; }
+  #wishes-panel { right:12px; top:70px; }
+  .panel h3 { font-size:14px; color:#ffd166; margin-bottom:8px; }
+  #decor-types { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-bottom:8px; }
+  .type-btn {
+    font-size:20px; padding:6px 0; border-radius:9px; cursor:pointer;
+    background:rgba(255,255,255,.09); border:1px solid rgba(255,255,255,.2); color:#fff;
+  }
+  .type-btn:hover { background:rgba(255,255,255,.2); }
+  .type-btn.active { border-color:#ffd166; background:rgba(255,209,102,.22); }
+  .ui-btn {
+    display:block; width:100%; margin-top:6px; padding:8px 6px; font-size:13px;
+    border-radius:10px; cursor:pointer; color:#fff;
+    background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.25);
+  }
+  .ui-btn:hover { background:rgba(255,255,255,.22); }
+  .ui-btn.active { border-color:#ffd166; background:rgba(255,209,102,.22); }
+  #wish-input {
+    width:100%; padding:7px 9px; border-radius:9px; font-size:13px; color:#fff;
+    background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.3); outline:none;
+  }
+  #wish-presets { display:flex; flex-wrap:wrap; gap:5px; margin-top:9px; }
+  .preset-btn {
+    font-size:11px; padding:4px 8px; border-radius:12px; cursor:pointer; color:#e8eeff;
+    background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.18);
+  }
+  .preset-btn:hover { background:rgba(255,209,102,.25); }
+
+  /* ---------- верхние кнопки ---------- */
+  #top-btns { position:fixed; top:12px; right:12px; z-index:8; display:flex; gap:8px; }
+  #top-btns button {
+    padding:8px 13px; font-size:13px; border-radius:11px; cursor:pointer; color:#fff;
+    background:rgba(12,17,45,.7); border:1px solid rgba(255,255,255,.3); backdrop-filter:blur(4px);
+  }
+  #top-btns button:hover { background:rgba(255,255,255,.18); }
+  body.gold #top-btns button { border-color:#ffd166; }
+
+  /* ---------- игра ---------- */
+  #game-overlay {
+    position:fixed; inset:0; z-index:50; display:none;
+    align-items:center; justify-content:center; flex-direction:column;
+    background:rgba(4,7,22,.88);
+  }
+  #game-canvas {
+    max-width:96vw; max-height:72vh; border-radius:14px;
+    border:1px solid rgba(255,209,102,.45); box-shadow:0 0 50px rgba(255,209,102,.25);
+    touch-action:none;
+  }
+  #game-msg { margin-top:12px; font-size:15px; color:#ffe9a8; text-align:center; max-width:90vw; }
+  #game-start {
+    margin-top:12px; padding:11px 30px; font-size:17px; font-weight:700; cursor:pointer;
+    border-radius:12px; border:none; color:#2b2b2b; background:linear-gradient(180deg,#ffe9a8,#ffd166);
+  }
+  #game-close {
+    position:absolute; top:14px; right:16px; background:none; border:none;
+    color:#fff; font-size:26px; cursor:pointer;
+  }
+
+  /* ---------- анимация победы ---------- */
+  #win-anim {
+    position:fixed; inset:0; z-index:60; display:none;
+    align-items:center; justify-content:center;
+    background:radial-gradient(circle, rgba(255,209,102,.2), rgba(4,7,22,.92));
+  }
+  #win-year {
+    font-size:min(140px, 20vw); font-weight:900; color:#ffd166;
+    text-shadow:0 0 40px rgba(255,209,102,.9); transition:transform .6s, color .6s;
+  }
+  #win-year.flipped { animation:flip .7s ease; color:#fff; text-shadow:0 0 60px #fff, 0 0 120px #ffd166; }
+  @keyframes flip { 0%{transform:rotateX(0);} 50%{transform:rotateX(90deg) scale(1.15);} 100%{transform:rotateX(0);} }
+
+  /* ---------- тост ---------- */
+  #toast {
+    position:fixed; bottom:18px; left:50%; transform:translateX(-50%);
+    z-index:70; padding:10px 20px; border-radius:14px; font-size:14px;
+    background:rgba(12,17,45,.9); border:1px solid rgba(255,209,102,.6); color:#ffe9a8;
+    opacity:0; pointer-events:none; transition:opacity .3s; max-width:90vw; text-align:center;
+  }
+  #toast.show { opacity:1; }
+
+  @media (max-width:900px) {
+    .panel { width:158px; padding:9px; }
+    #decor-types { grid-template-columns:repeat(3,1fr); }
+    .cd-num { font-size:30px; }
+    .cd-box { min-width:68px; }
+    #moon { width:60px; height:60px; }
+  }
+</style>
+</head>
+<body>
+  <div id="stars"></div>
+  <div id="moon"></div>
+
+  <div id="scene">
+    <svg viewBox="0 0 1440 620" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+      <!-- снежная земля -->
+      <path d="M0,470 Q360,430 720,455 T1440,445 L1440,620 L0,620 Z" fill="#dfe9f6"/>
+      <path d="M0,505 Q480,480 900,505 T1440,500 L1440,620 L0,620 Z" fill="#eef5fd"/>
+
+      <!-- забор -->
+      <g fill="#8a6a4a">
+        <rect x="60" y="430" width="9" height="70" rx="2"/><rect x="105" y="430" width="9" height="70" rx="2"/>
+        <rect x="150" y="430" width="9" height="70" rx="2"/><rect x="195" y="430" width="9" height="70" rx="2"/>
+        <rect x="40" y="438" width="180" height="9" rx="3"/><rect x="40" y="462" width="180" height="9" rx="3"/>
+      </g>
+      <path d="M40,438 h180 v-9 l-14,-4 -16,5 -16,-5 -16,5 -16,-5 -16,5 -16,-5 -16,5 -16,-5 -16,5 -14,-4 -14,4 Z" fill="#fff"/>
+
+      <!-- фонари -->
+      <g>
+        <rect x="270" y="380" width="7" height="120" fill="#3a3f52"/>
+        <rect x="260" y="368" width="27" height="16" rx="4" fill="#57607a"/>
+        <circle class="lamp-glow" cx="273" cy="362" r="26" fill="rgba(255,214,110,.35)"/>
+        <circle cx="273" cy="362" r="8" fill="#ffd66e"/>
+        <circle class="lamp-glow" cx="273" cy="362" r="14" fill="rgba(255,214,110,.5)"/>
+      </g>
+      <g>
+        <rect x="1170" y="380" width="7" height="120" fill="#3a3f52"/>
+        <rect x="1160" y="368" width="27" height="16" rx="4" fill="#57607a"/>
+        <circle class="lamp-glow" cx="1173" cy="362" r="26" fill="rgba(255,214,110,.35)"/>
+        <circle cx="1173" cy="362" r="8" fill="#ffd66e"/>
+        <circle class="lamp-glow" cx="1173" cy="362" r="14" fill="rgba(255,214,110,.5)"/>
+      </g>
+
+      <!-- ёлка слева -->
+      <g>
+        <rect x="392" y="430" width="16" height="46" fill="#5a3a22"/>
+        <polygon points="400,240 340,340 460,340" fill="#1d5c3a"/>
+        <polygon points="400,290 330,400 470,400" fill="#22684a"/>
+        <polygon points="400,350 318,455 482,455" fill="#2a7445"/>
+        <circle cx="382" cy="330" r="6" fill="#ff6b6b"/><circle cx="420" cy="368" r="6" fill="#ffd166"/>
+        <circle cx="368" cy="412" r="6" fill="#4ecdc4"/><circle cx="438" cy="428" r="6" fill="#ff6b6b"/>
+        <polygon points="400,222 406,238 394,238" fill="#ffd166"/>
+      </g>
+
+      <!-- ёлка справа -->
+      <g>
+        <rect x="1032" y="430" width="16" height="46" fill="#5a3a22"/>
+        <polygon points="1040,240 980,340 1100,340" fill="#1d5c3a"/>
+        <polygon points="1040,290 970,400 1110,400" fill="#22684a"/>
+        <polygon points="1040,350 958,455 1122,455" fill="#2a7445"/>
+        <circle cx="1022" cy="330" r="6" fill="#ffd166"/><circle cx="1060" cy="368" r="6" fill="#c77dff"/>
+        <circle cx="1008" cy="412" r="6" fill="#ff6b6b"/><circle cx="1078" cy="428" r="6" fill="#4ecdc4"/>
+        <polygon points="1040,222 1046,238 1034,238" fill="#ffd166"/>
+      </g>
+
+      <!-- дом -->
+      <g>
+        <rect x="520" y="270" width="400" height="230" rx="6" fill="#7a4a2b"/>
+        <g stroke="#613a20" stroke-width="3">
+          <line x1="520" y1="310" x2="920" y2="310"/><line x1="520" y1="350" x2="920" y2="350"/>
+          <line x1="520" y1="390" x2="920" y2="390"/><line x1="520" y1="430" x2="920" y2="430"/>
+          <line x1="520" y1="470" x2="920" y2="470"/>
+        </g>
+        <polygon points="495,275 720,140 945,275" fill="#5a3018"/>
+        <path d="M495,275 L720,140 L945,275 L945,262 L720,128 L495,262 Z" fill="#eef5fd"/>
+        <rect x="850" y="170" width="34" height="70" fill="#5c4a6e"/>
+        <path d="M846,170 h42 v-10 h-42 Z" fill="#eef5fd"/>
+        <circle class="smoke" cx="867" cy="158" r="9" fill="#cfd8ea"/>
+        <circle class="smoke s2" cx="867" cy="158" r="7" fill="#cfd8ea"/>
+        <circle class="smoke s3" cx="867" cy="158" r="11" fill="#cfd8ea"/>
+
+        <!-- окна -->
+        <rect class="win-glow" x="556" y="300" width="66" height="60" rx="5" fill="#ffd76e"/>
+        <rect class="win-glow d2" x="648" y="300" width="66" height="60" rx="5" fill="#ffd76e"/>
+        <rect class="win-glow d3" x="740" y="300" width="66" height="60" rx="5" fill="#ffd76e"/>
+        <rect x="556" y="404" width="66" height="60" rx="5" fill="#ffd76e" opacity=".85"/>
+        <rect x="818" y="300" width="66" height="60" rx="5" fill="#ffd76e" opacity=".85"/>
+        <g stroke="#5a3018" stroke-width="4">
+          <line x1="589" y1="300" x2="589" y2="360"/><line x1="556" y1="330" x2="622" y2="330"/>
+          <line x1="681" y1="300" x2="681" y2="360"/><line x1="648" y1="330" x2="714" y2="330"/>
+          <line x1="773" y1="300" x2="773" y2="360"/><line x1="740" y1="330" x2="806" y2="330"/>
+        </g>
+        <!-- дверь -->
+        <rect x="686" y="416" width="70" height="84" rx="8" fill="#4a2c14"/>
+        <circle cx="746" cy="460" r="4" fill="#ffd166"/>
+        <circle cx="721" cy="440" r="16" fill="none" stroke="#2a7445" stroke-width="7"/>
+        <polygon points="713,432 729,432 721,446" fill="#ff6b6b"/>
+
+        <!-- венок-гирлянда по фасаду -->
+        <g>
+          <circle class="garl-bulb" cx="530" cy="286" r="4" fill="#ff6b6b"/>
+          <circle class="garl-bulb b2" cx="570" cy="282" r="4" fill="#ffd166"/>
+          <circle class="garl-bulb b3" cx="610" cy="280" r="4" fill="#4ecdc4"/>
+          <circle class="garl-bulb b4" cx="830" cy="280" r="4" fill="#ffd166"/>
+          <circle class="garl-bulb b5" cx="870" cy="282" r="4" fill="#ff6b6b"/>
+          <circle class="garl-bulb b3" cx="910" cy="286" r="4" fill="#4ecdc4"/>
+        </g>
+      </g>
+
+      <!-- снеговик -->
+      <g class="sman">
+        <circle cx="1010" cy="505" r="30" fill="#fff"/>
+        <circle cx="1010" cy="462" r="22" fill="#fff"/>
+        <circle cx="1003" cy="458" r="2.6" fill="#333"/>
+        <circle cx="1017" cy="458" r="2.6" fill="#333"/>
+        <polygon points="1010,466 1028,470 1010,473" fill="#ff9f43"/>
+        <rect x="992" y="438" width="36" height="7" rx="3" fill="#c0392b"/>
+        <rect x="1005" y="418" width="10" height="22" fill="#c0392b"/>
+        <circle cx="1010" cy="415" r="9" fill="#c0392b"/>
+        <path d="M985,470 q-18,4 -26,20" stroke="#c0392b" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <path d="M1035,470 q18,4 26,20" stroke="#c0392b" stroke-width="6" fill="none" stroke-linecap="round"/>
+      </g>
+
+      <!-- ели на заднем плане -->
+      <g fill="#173f2c">
+        <polygon points="180,360 130,470 230,470"/><polygon points="180,395 118,500 242,500"/>
+        <polygon points="1290,360 1240,470 1340,470"/><polygon points="1290,395 1228,500 1352,500"/>
+        <polygon points="620,375 585,455 655,455" opacity=".8"/>
+      </g>
+    </svg>
+  </div>
+
+  <div id="garland"></div>
+
+  <canvas id="snow-canvas"></canvas>
+  <canvas id="fx-canvas"></canvas>
+  <div id="decor-layer"></div>
+
+  <div id="top-btns" class="ui">
+    <button id="btn-snow">❄️ Снег: обычный</button>
+    <button id="btn-fx">🎆 Салют</button>
+    <button id="btn-game">⏳ Прыжок в 2027</button>
+  </div>
+
+  <div id="center-panel" class="ui">
+    <div class="title">✨ До Нового 2027 года ✨</div>
+    <div id="counter">
+      <div class="cd-box"><div class="cd-num" id="cd-d">0</div><div class="cd-lab">дней</div></div>
+      <div class="cd-box"><div class="cd-num" id="cd-h">00</div><div class="cd-lab">часов</div></div>
+      <div class="cd-box"><div class="cd-num" id="cd-m">00</div><div class="cd-lab">минут</div></div>
+      <div class="cd-box"><div class="cd-num" id="cd-s">00</div><div class="cd-lab">секунд</div></div>
+    </div>
+    <div id="cd-done">🎉 С Новым 2027 годом! 🎉</div>
+    <ul id="wish-list"></ul>
+  </div>
+
+  <div id="decor-panel" class="panel ui">
+    <h3>🎄 Украсить двор</h3>
+    <div id="decor-types"></div>
+    <button class="ui-btn" id="btn-decor">🎄 Режим украшения</button>
+    <button class="ui-btn" id="btn-eraser">🧹 Ластик</button>
+  </div>
+
+  <div id="wishes-panel" class="panel ui">
+    <h3>🎁 Новогодние желания</h3>
+    <input id="wish-input" maxlength="60" placeholder="Моё желание...">
+    <button class="ui-btn" id="wish-add">Повесить на гирлянду</button>
+    <div id="wish-presets"></div>
+  </div>
+
+  <div id="game-overlay" class="game-layer ui">
+    <button id="game-close" title="Закрыть">✕</button>
+    <canvas id="game-canvas" width="800" height="500"></canvas>
+    <div id="game-msg">Комета времени ждёт запуска. Соберите цифры 2, 0, 2, 7 — и Новый год наступит!</div>
+    <button id="game-start">▶️ Запустить прыжок</button>
+    <div id="win-anim" class="game-layer"><div id="win-year">2026</div></div>
+  </div>
+
+  <div id="toast"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  function init(fn, name){
+    try { fn(); } catch(e){ if(window.console && console.error) console.error('[Новый год:' + name + ']', e); }
+  }
+
+  var toastTimer = null;
+  function toast(text){
+    try {
+      var t = document.getElementById('toast');
+      t.textContent = text;
+      t.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2600);
+    } catch(e){}
+  }
+
+  var shared = { decor: false };
+
+  /* ================= ЗВЁЗДЫ ================= */
+  init(function(){
+    var wrap = document.getElementById('stars');
+    for (var i = 0; i < 70; i++){
+      var s = document.createElement('span');
+      s.className = 'star';
+      s.style.left = (Math.random()*100) + '%';
+      s.style.top = (Math.random()*55) + '%';
+      var sc = (1 + Math.random()*2).toFixed(1);
+      s.style.width = sc + 'px';
+      s.style.height = sc + 'px';
+      s.style.animationDelay = (Math.random()*3).toFixed(2) + 's';
+      wrap.appendChild(s);
+    }
+  }, 'stars');
+
+  /* ================= ГИРЛЯНДА ================= */
+  init(function(){
+    var g = document.getElementById('garland');
+    var colors = ['#ff6b6b','#ffd166','#4ecdc4','#c77dff','#7ee081','#ff9f43','#ff6b6b','#ffd166','#4ecdc4','#c77dff','#7ee081','#ff9f43','#ff6b6b','#ffd166','#4ecdc4','#c77dff'];
+    for (var i = 0; i < colors.length; i++){
+      var b = document.createElement('span');
+      b.style.background = colors[i];
+      b.style.color = colors[i];
+      b.style.animationDelay = (i * 0.12) + 's';
+      g.appendChild(b);
+    }
+  }, 'garland');
+
+  /* ================= СЧЁТЧИК ================= */
+  init(function(){
+    var target = new Date(2027, 0, 1, 0, 0, 0);
+    var dEl = document.getElementById('cd-d');
+    var hEl = document.getElementById('cd-h');
+    var mEl = document.getElementById('cd-m');
+    var sEl = document.getElementById('cd-s');
+    var counter = document.getElementById('counter');
+    var done = document.getElementById('cd-done');
+    if (!dEl || !hEl || !mEl || !sEl || !counter || !done) return;
+    function p2(n){ n = String(n); return n.length < 2 ? '0' + n : n; }
+    function upd(){
+      var diff = target.getTime() - Date.now();
+      if (diff <= 0){
+        counter.style.display = 'none';
+        done.style.display = 'block';
+        return;
+      }
+      var t = Math.floor(diff / 1000);
+      var days = Math.floor(t / 86400); t -= days * 86400;
+      var h = Math.floor(t / 3600); t -= h * 3600;
+      var m = Math.floor(t / 60);
+      var s = t - m * 60;
+      dEl.textContent = String(days);
+      hEl.textContent = p2(h);
+      mEl.textContent = p2(m);
+      sEl.textContent = p2(s);
+    }
+    upd();
+    setInterval(upd, 1000);
+  }, 'timer');
+
+  /* ================= СНЕГ ================= */
+  init(function(){
+    var cv = document.getElementById('snow-canvas');
+    var ctx = cv.getContext('2d');
+    if (!ctx) return;
+    var flakes = [];
+    var counts = [90, 170, 290];
+    var t = 0;
+    function resize(){
+      cv.width = window.innerWidth;
+      cv.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+    function addFlake(anywhere){
+      flakes.push({
+        x: Math.random() * cv.width,
+        y: anywhere ? Math.random() * cv.height : -10,
+        r: 1 + Math.random() * 2.6,
+        s: 0.4 + Math.random() * 1.2,
+        d: Math.random() * Math.PI * 2,
+        w: 0.2 + Math.random() * 0.9
+      });
+    }
+    function fill(){
+      flakes = [];
+      var n = counts[shared.snow] || 90;
+      for (var i = 0; i < n; i++) addFlake(true);
+    }
+    shared.fillSnow = fill;
+    fill();
+    function loop(){
+      t += 0.01;
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      var wind = shared.snow === 2 ? Math.sin(t*2)*2.4 : Math.sin(t)*0.5;
+      for (var i = 0; i < flakes.length; i++){
+        var f = flakes[i];
+        f.y += f.s;
+        f.x += wind * f.w;
+        f.d += 0.02;
+        if (f.y > cv.height + 5){ f.y = -8; f.x = Math.random() * cv.width; }
+        if (f.x > cv.width + 10) f.x = -8;
+        if (f.x < -10) f.x = cv.width + 8;
+        ctx.globalAlpha = 0.45 + 0.5 * Math.abs(Math.sin(f.d));
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, 6.283);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+    var btn = document.getElementById('btn-snow');
+    var labels = ['❄️ Снег: обычный', '❄️ Снег: сильный', '🌨 Метель'];
+    btn.addEventListener('click', function(){
+      shared.snow = ((shared.snow || 0) + 1) % 3;
+      btn.textContent = labels[shared.snow];
+      fill();
+    });
+  }, 'snow');
+
+  /* ================= САЛЮТ ================= */
+  init(function(){
+    var cv = document.getElementById('fx-canvas');
+    var ctx = cv.getContext('2d');
+    if (!ctx) return;
+    var parts = [], rockets = [];
+    var COLORS = ['#ffd166','#ff6b6b','#4ecdc4','#f78c3c','#c77dff','#7ee081'];
+    function resize(){
+      cv.width = window.innerWidth;
+      cv.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+    function burst(x, y, n){
+      n = n || 46;
+      var color = COLORS[Math.floor(Math.random() * COLORS.length)];
+      for (var i = 0; i < n; i++){
+        var a = Math.random() * 6.283;
+        var sp = 1 + Math.random() * 3.4;
+        parts.push({ x:x, y:y, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp, life:55 + Math.random()*35, c:color });
+      }
+    }
+    function saluteTo(cx, cy){
+      rockets.push({ x:cx, y:cv.height + 10, tx:cx, ty:Math.max(cy, 60) });
+    }
+    shared.salute = saluteTo;
+    shared.burst = burst;
+    function loop(){
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      var i;
+      for (i = rockets.length - 1; i >= 0; i--){
+        var r = rockets[i];
+        r.y -= 9;
+        ctx.fillStyle = '#ffe9a8';
+        ctx.beginPath(); ctx.arc(r.x, r.y, 3, 0, 6.283); ctx.fill();
+        if (r.y <= r.ty){ rockets.splice(i, 1); burst(r.x, r.y, 46); }
+      }
+      for (i = parts.length - 1; i >= 0; i--){
+        var p = parts[i];
+        p.x += p.vx; p.y += p.vy;
+        p.vy += 0.045; p.vx *= 0.985; p.vy *= 0.985;
+        p.life--;
+        if (p.life <= 0){ parts.splice(i, 1); continue; }
+        ctx.globalAlpha = Math.max(p.life / 90, 0);
+        ctx.fillStyle = p.c;
+        ctx.beginPath(); ctx.arc(p.x, p.y, 2.2, 0, 6.283); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+
+    document.addEventListener('click', function(e){
+      if (shared.decor) return;
+      if (e.target && e.target.closest && e.target.closest('.ui')) return;
+      saluteTo(e.clientX, e.clientY);
+    });
+    document.getElementById('btn-fx').addEventListener('click', function(){
+      saluteTo(window.innerWidth * 0.3, window.innerHeight * 0.3);
+      setTimeout(function(){ saluteTo(window.innerWidth * 0.7, window.innerHeight * 0.25); }, 300);
+      setTimeout(function(){ saluteTo(window.innerWidth * 0.5, window.innerHeight * 0.2); }, 600);
+    });
+  }, 'fireworks');
+
+  /* ================= УКРАШЕНИЕ ДВОРА ================= */
+  init(function(){
+    var TYPES = {
+      'ball-red':'🔴', 'ball-gold':'🟡', 'ball-blue':'🔵', 'star':'⭐',
+      'candy':'🍬', 'sock':'🧦', 'snowman':'⛄', 'candle':'🕯️',
+      'gift':'🎁', 'sparkle':'✨', 'bell':'🔔', 'pine':'🌲'
+    };
+    var LS = 'ny_decor_v2';
+    var layer = document.getElementById('decor-layer');
+    var btnMode = document.getElementById('btn-decor');
+    var erBtn = document.getElementById('btn-eraser');
+    var typesWrap = document.getElementById('decor-types');
+    var sel = null, eraser = false;
+
+    function save(){
+      try {
+        var arr = [];
+        for (var i = 0; i < layer.children.length; i++){
+          var k = layer.children[i];
+          arr.push({ t:k.getAttribute('data-t'), x:k.style.left, y:k.style.top });
+        }
+        localStorage.setItem(LS, JSON.stringify(arr));
+      } catch(e){}
+    }
+    function attach(el){
+      el.addEventListener('mousedown', dragStart);
+      el.addEventListener('touchstart', dragStart, { passive:false });
+      el.addEventListener('dblclick', function(){ el.remove(); save(); toast('Украшение убрано'); });
+    }
+    function place(type, xpct, ypct){
+      var el = document.createElement('div');
+      el.className = 'orn';
+      el.setAttribute('data-t', type);
+      el.textContent = TYPES[type];
+      el.style.left = xpct + '%';
+      el.style.top = ypct + '%';
+      el.style.fontSize = (22 + Math.floor(Math.random() * 14)) + 'px';
+      layer.appendChild(el);
+      attach(el);
+      save();
+      return el;
+    }
+    function dragStart(e){
+      if (!shared.decor || eraser) return;
+      var el = e.currentTarget;
+      var ev = e.touches ? e.touches[0] : e;
+      var rect = layer.getBoundingClientRect();
+      var dx = ev.clientX - (el.offsetLeft + rect.left);
+      var dy = ev.clientY - (el.offsetTop + rect.top);
+      function move(ev2){
+        var p = ev2.touches ? ev2.touches[0] : ev2;
+        var x = Math.max(0, Math.min(window.innerWidth, p.clientX - dx));
+        var y = Math.max(0, Math.min(window.innerHeight, p.clientY - dy));
+        el.style.left = (x / window.innerWidth * 100) + '%';
+        el.style.top = (y / window.innerHeight * 100) + '%';
+        if (ev2.cancelable) ev2.preventDefault();
+      }
+      function end(){
+        document.removeEventListener('mousemove', move);
+        document.removeEventListener('mouseup', end);
+        document.removeEventListener('touchmove', move);
+        document.removeEventListener('touchend', end);
+        save();
+      }
+      document.addEventListener('mousemove', move);
+      document.addEventListener('mouseup', end);
+      document.addEventListener('touchmove', move, { passive:false });
+      document.addEventListener('touchend', end);
+      if (e.cancelable) e.preventDefault();
+    }
+    layer.addEventListener('click', function(e){
+      if (!shared.decor) return;
+      var orn = e.target.closest ? e.target.closest('.orn') : null;
+      if (orn){
+        if (eraser){ orn.remove(); save(); toast('Украшение убрано'); }
+        return;
+      }
+      if (eraser) return;
+      if (!sel){ toast('Сначала выберите украшение в панели слева'); return; }
+      place(sel, e.clientX / window.innerWidth * 100, e.clientY / window.innerHeight * 100);
+    });
+    var keys = Object.keys(TYPES);
+    for (var i = 0; i < keys.length; i++){
+      (function(k){
+        var b = document.createElement('button');
+        b.className = 'type-btn';
+        b.textContent = TYPES[k];
+        b.title = k;
+        b.addEventListener('click', function(){
+          sel = k; eraser = false;
+          erBtn.classList.remove('active');
+          var all = typesWrap.querySelectorAll('.type-btn');
+          for (var j = 0; j < all.length; j++) all[j].classList.remove('active');
+          b.classList.add('active');
+          if (!shared.decor) toggleMode(true);
+          toast('Кликните по двору, чтобы повесить украшение. Тяните, чтобы передвинуть.');
+        });
+        typesWrap.appendChild(b);
+      })(keys[i]);
+    }
+    function toggleMode(forceOn){
+      if (forceOn === true && shared.decor) return;
+      shared.decor = !shared.decor;
+      btnMode.classList.toggle('active', shared.decor);
+      layer.classList.toggle('active', shared.decor);
+      btnMode.textContent = shared.decor ? '✅ Режим украшения (вкл)' : '🎄 Режим украшения';
+      if (!shared.decor){
+        eraser = false;
+        erBtn.classList.remove('active');
+      }
+      toast(shared.decor ? 'Выберите украшение и кликните по двору' : 'Обычный режим: клики по небу — салют');
+    }
+    btnMode.addEventListener('click', function(){ toggleMode(); });
+    erBtn.addEventListener('click', function(){
+      if (!shared.decor){ toast('Сначала включите режим украшения'); return; }
+      eraser = !eraser;
+      erBtn.classList.toggle('active', eraser);
+      toast(eraser ? 'Ластик: клик по украшению убирает его' : 'Ластик выключен');
+    });
+    // загрузка сохранённых
+    try {
+      var arr = JSON.parse(localStorage.getItem(LS) || 'null');
+      if (arr && arr.length){
+        for (var j = 0; j < arr.length; j++){
+          if (TYPES[arr[j].t]) place(arr[j].t, parseFloat(arr[j].x), parseFloat(arr[j].y));
+        }
+      }
+    } catch(e){}
+  }, 'decor');
+
+  /* ================= ЖЕЛАНИЯ ================= */
+  init(function(){
+    var LS = 'ny_wishes_v2';
+    var list = document.getElementById('wish-list');
+    var input = document.getElementById('wish-input');
+    var addBtn = document.getElementById('wish-add');
+    var presetsWrap = document.getElementById('wish-presets');
+    var PRESETS = ['Здоровья всей семье','Счастья и улыбок','Много снега зимой','Найти своё призвание','Поехать в путешествие','Выучить что-то новое','Тёплых вечеров с близкими','Исполнить давнюю мечту','Больше времени на хобби','Хорошего настроения каждый день','Новых друзей','Мира и добра'];
+    function save(){
+      try {
+        var arr = [];
+        for (var i = 0; i < list.children.length; i++){
+          var li = list.children[i];
+          arr.push({ t: li.getAttribute('data-t'), d: li.classList.contains('done') ? 1 : 0 });
+        }
+        localStorage.setItem(LS, JSON.stringify(arr));
+      } catch(e){}
+    }
+    function add(text, doneFlag){
+      text = String(text || '').trim();
+      if (!text) return;
+      for (var i = 0; i < list.children.length; i++){
+        if (list.children[i].getAttribute('data-t') === text) return;
+      }
+      var li = document.createElement('li');
+      li.className = 'wish-item' + (doneFlag ? ' done' : '');
+      li.setAttribute('data-t', text);
+      li.innerHTML = '<span class="wish-text"></span><button class="wish-x" title="Убрать">✕</button>';
+      li.querySelector('.wish-text').textContent = text;
+      li.addEventListener('click', function(e){
+        if (e.target.classList.contains('wish-x')){
+          li.remove(); save(); return;
+        }
+        li.classList.toggle('done');
+        save();
+      });
+      list.appendChild(li);
+      save();
+    }
+    addBtn.addEventListener('click', function(){ add(input.value); input.value = ''; });
+    input.addEventListener('keydown', function(e){
+      if (e.key === 'Enter'){ add(input.value); input.value = ''; }
+    });
+    for (var i = 0; i < PRESETS.length; i++){
+      (function(txt){
+        var b = document.createElement('button');
+        b.className = 'preset-btn';
+        b.textContent = txt;
+        b.addEventListener('click', function(){ add(txt); toast('Желание повешено на гирлянду ✨'); });
+        presetsWrap.appendChild(b);
+      })(PRESETS[i]);
+    }
+    var saved = null;
+    try { saved = JSON.parse(localStorage.getItem(LS) || 'null'); } catch(e){}
+    if (saved && saved.length){
+      for (var j = 0; j < saved.length; j++) add(saved[j].t, saved[j].d);
+    } else {
+      add('Здоровья всей семье');
+      add('Исполнить давнюю мечту');
+    }
+  }, 'wishes');
+
+  /* ================= ИГРА «ПРЫЖОК В 2027» ================= */
+  init(function(){
+    var overlay = document.getElementById('game-overlay');
+    var cv = document.getElementById('game-canvas');
+    var ctx = cv.getContext('2d');
+    var startBtn = document.getElementById('game-start');
+    var msgEl = document.getElementById('game-msg');
+    var closeBtn = document.getElementById('game-close');
+    var openBtn = document.getElementById('btn-game');
+    var anim = document.getElementById('win-anim');
+    var big = document.getElementById('win-year');
+    if (!overlay || !cv || !ctx || !startBtn || !msgEl || !closeBtn || !openBtn) return;
+    var W = cv.width, H = cv.height;
+    var G = null;
+    var stars = [];
+    for (var si = 0; si < 60; si++){
+      stars.push({ x: Math.random()*W, y: Math.random()*H*0.7, r: Math.random()*1.4 + 0.4, p: Math.random()*6.28 });
+    }
+
+    function newGame(){
+      G = {
+        running: true, x: W/2, y: H*0.72, tx: W/2, ty: H*0.72,
+        lives: 3, time: 60, collected: 0, inv: 0, elapsed: 0,
+        digits: [], vortexes: [], parts: [], gates: null, spawnTimer: 1, trail: []
+      };
+      var names = ['2','0','2','7'];
+      for (var i = 0; i < 4; i++){
+        G.digits.push({
+          n: names[i],
+          x: 70 + Math.random()*(W-140),
+          y: 70 + Math.random()*(H-150),
+          vx: (Math.random() < 0.5 ? -1 : 1) * (0.4 + Math.random()*0.8),
+          vy: (Math.random() < 0.5 ? -1 : 1) * (0.4 + Math.random()*0.8),
+          got: false, ph: Math.random()*6.28
+        });
+      }
+      msgEl.textContent = 'Ведите комету мышкой или пальцем. Соберите 2, 0, 2, 7 — и не заденьте серые вихри 2026!';
+    }
+
+    function spawnVortex(){
+      var side = Math.floor(Math.random()*4);
+      var x, y;
+      if (side === 0){ x = Math.random()*W; y = -20; }
+      else if (side === 1){ x = W + 20; y = Math.random()*H; }
+      else if (side === 2){ x = Math.random()*W; y = H + 20; }
+      else { x = -20; y = Math.random()*H; }
+      var a = Math.atan2(G.y - y, G.x - x) + (Math.random() - 0.5) * 1.2;
+      var sp = 1 + G.elapsed * 0.012;
+      G.vortexes.push({ x:x, y:y, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp, r:15, ph:0 });
+    }
+
+    function burst(x, y, color, n){
+      for (var i = 0; i < (n || 18); i++){
+        var a = Math.random()*6.283;
+        var sp = 0.8 + Math.random()*2.4;
+        G.parts.push({ x:x, y:y, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp, life:28 + Math.random()*22, c:color });
+      }
+    }
+
+    function lose(){
+      G.running = false;
+      msgEl.textContent = 'Вихри 2026 догнали комету... Нажмите «Запустить прыжок» и попробуйте снова!';
+      startBtn.style.display = 'inline-block';
+    }
+
+    function winGame(){
+      G.running = false;
+      msgEl.textContent = '';
+      startBtn.style.display = 'none';
+      anim.style.display = 'flex';
+      big.textContent = '2026';
+      big.classList.remove('flipped');
+      setTimeout(function(){
+        big.textContent = '2027';
+        big.classList.add('flipped');
+        try {
+          document.body.classList.add('gold');
+          localStorage.setItem('ny_gold', '1');
+        } catch(e){}
+        setTimeout(function(){
+          if (shared.salute){
+            shared.salute(window.innerWidth*0.25, window.innerHeight*0.25);
+            setTimeout(function(){ shared.salute(window.innerWidth*0.75, window.innerHeight*0.25); }, 350);
+            setTimeout(function(){ shared.salute(window.innerWidth*0.5, window.innerHeight*0.2); }, 700);
+          }
+        }, 500);
+        setTimeout(function(){
+          anim.style.display = 'none';
+          overlay.style.display = 'none';
+          toast('Вы перепрыгнули в 2027 год! Сайт сияет золотом ✨');
+        }, 2800);
+      }, 1100);
+    }
+
+    function update(dt){
+      if (!G || !G.running) return;
+      G.elapsed += dt;
+      if (!G.gates) G.time -= dt;
+      if (G.inv > 0) G.inv -= dt;
+      G.x += (G.tx - G.x) * 0.12;
+      G.y += (G.ty - G.y) * 0.12;
+      G.trail.push({ x: G.x, y: G.y });
+      if (G.trail.length > 14) G.trail.shift();
+      var i, d;
+      for (i = 0; i < G.digits.length; i++){
+        d = G.digits[i];
+        if (d.got) continue;
+        d.ph += 0.05;
+        d.x += d.vx; d.y += d.vy;
+        if (d.x < 40 || d.x > W - 40) d.vx *= -1;
+        if (d.y < 45 || d.y > H - 40) d.vy *= -1;
+        if (Math.hypot(d.x - G.x, d.y - G.y) < 34){
+          d.got = true;
+          G.collected++;
+          burst(d.x, d.y, '#ffd166', 24);
+        }
+      }
+      if (!G.gates){
+        G.spawnTimer -= dt;
+        var maxV = 3 + Math.floor(G.elapsed / 9);
+        if (G.spawnTimer <= 0 && G.vortexes.length < maxV){
+          spawnVortex();
+          G.spawnTimer = 2.2;
+        }
+        for (i = G.vortexes.length - 1; i >= 0; i--){
+          var v = G.vortexes[i];
+          v.ph += 0.08;
+          v.x += v.vx; v.y += v.vy;
+          if (v.x < -40 || v.x > W + 40 || v.y < -40 || v.y > H + 40){
+            G.vortexes.splice(i, 1);
+            continue;
+          }
+          if (G.inv <= 0 && Math.hypot(v.x - G.x, v.y - G.y) < v.r + 11){
+            G.lives--;
+            G.inv = 1.4;
+            burst(G.x, G.y, '#9aa5b1', 16);
+            G.vortexes.splice(i, 1);
+            if (G.lives <= 0){ lose(); return; }
+          }
+        }
+        if (G.collected >= 4){
+          G.gates = { x: W/2, y: H/2, ph: 0 };
+          msgEl.textContent = 'Все цифры собраны! В центре открылись Врата времени — влетайте в них!';
+        }
+        if (G.time <= 0){ lose(); return; }
+      } else {
+        G.gates.ph += 0.06;
+        if (Math.hypot(G.gates.x - G.x, G.gates.y - G.y) < 60){
+          winGame();
+          return;
+        }
+      }
+      for (i = G.parts.length - 1; i >= 0; i--){
+        var p = G.parts[i];
+        p.x += p.vx; p.y += p.vy;
+        p.vy += 0.03;
+        p.life--;
+        if (p.life <= 0) G.parts.splice(i, 1);
+      }
+    }
+
+    function draw(){
+      var grd = ctx.createLinearGradient(0, 0, 0, H);
+      grd.addColorStop(0, '#0b1030');
+      grd.addColorStop(1, '#1b2350');
+      ctx.fillStyle = grd;
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#fff';
+      for (var i = 0; i < stars.length; i++){
+        var st = stars[i];
+        ctx.globalAlpha = 0.3 + 0.6 * Math.abs(Math.sin(st.p + Date.now()*0.001));
+        ctx.beginPath(); ctx.arc(st.x, st.y, st.r, 0, 6.283); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      if (!G) return;
+
+      // цифры
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (var j = 0; j < G.digits.length; j++){
+        var d = G.digits[j];
+        if (d.got) continue;
+        var yy = d.y + Math.sin(d.ph) * 5;
+        ctx.save();
+        ctx.shadowColor = '#ffd166';
+        ctx.shadowBlur = 22;
+        ctx.font = 'bold 52px Arial';
+        ctx.fillStyle = '#ffd166';
+        ctx.fillText(d.n, d.x, yy);
+        ctx.restore();
+      }
+
+      // вихри
+      for (var k = 0; k < G.vortexes.length; k++){
+        var v = G.vortexes[k];
+        ctx.save();
+        ctx.translate(v.x, v.y);
+        ctx.rotate(v.ph);
+        ctx.strokeStyle = '#8a93a8';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 5]);
+        ctx.beginPath(); ctx.arc(0, 0, v.r, 0, 6.283); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.rotate(-v.ph);
+        ctx.font = 'bold 11px Arial';
+        ctx.fillStyle = '#aab3c5';
+        ctx.fillText('2026', 0, 1);
+        ctx.restore();
+      }
+
+      // врата
+      if (G.gates){
+        ctx.save();
+        ctx.translate(G.gates.x, G.gates.y);
+        ctx.rotate(G.gates.ph);
+        ctx.strokeStyle = '#ffd166';
+        ctx.lineWidth = 5;
+        ctx.shadowColor = '#ffd166';
+        ctx.shadowBlur = 30;
+        ctx.beginPath(); ctx.arc(0, 0, 48, 0, 6.283); ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,233,168,.6)';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(0, 0, 34, 0, 6.283); ctx.stroke();
+        ctx.restore();
+        ctx.font = 'bold 15px Arial';
+        ctx.fillStyle = '#ffe9a8';
+        ctx.fillText('ВОЙДИ В 2027', G.gates.x, G.gates.y - 70);
+      }
+
+      // частицы
+      for (var m = 0; m < G.parts.length; m++){
+        var p = G.parts[m];
+        ctx.globalAlpha = Math.max(p.life / 45, 0);
+        ctx.fillStyle = p.c;
+        ctx.beginPath(); ctx.arc(p.x, p.y, 2.4, 0, 6.283); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      // хвост и комета
+      if (G.running || G.over){
+        for (var ti = 0; ti < G.trail.length; ti++){
+          var tp = G.trail[ti];
+          ctx.globalAlpha = (ti / G.trail.length) * 0.55;
+          ctx.fillStyle = '#ffd166';
+          ctx.beginPath(); ctx.arc(tp.x, tp.y, 2 + ti * 0.35, 0, 6.283); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        if (!(G.inv > 0 && Math.floor(G.inv * 10) % 2 === 0)){
+          ctx.save();
+          ctx.shadowColor = '#ffe9a8';
+          ctx.shadowBlur = 20;
+          ctx.fillStyle = '#fff2c8';
+          ctx.beginPath(); ctx.arc(G.x, G.y, 11, 0, 6.283); ctx.fill();
+          ctx.fillStyle = '#ffd166';
+          ctx.beginPath(); ctx.arc(G.x, G.y, 7, 0, 6.283); ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      // HUD
+      ctx.textAlign = 'left';
+      ctx.font = 'bold 22px Arial';
+      var hud = '';
+      var names = ['2','0','2','7'];
+      for (var q = 0; q < G.digits.length; q++){
+        hud += G.digits[q].got ? names[q] : '_';
+        if (q < 3) hud += ' ';
+      }
+      ctx.fillStyle = G.digits && G.collected >= 4 ? '#ffd166' : '#8a93a8';
+      ctx.fillText(hud, 16, 32);
+      ctx.fillStyle = '#9aa5b1';
+      ctx.font = 'bold 16px Arial';
+      var hearts = '';
+      for (var hh = 0; hh < G.lives; hh++) hearts += '❤ ';
+      ctx.fillText(hearts || '—', 16, 58);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#ffe9a8';
+      ctx.font = 'bold 20px Arial';
+      ctx.fillText('⏱ ' + Math.max(0, Math.ceil(G.time)) + ' с', W - 16, 32);
+    }
+
+    var last = 0;
+    function loop(ts){
+      requestAnimationFrame(loop);
+      var dt = Math.min((ts - last) / 1000, 0.05);
+      last = ts;
+      if (overlay.style.display !== 'none'){
+        update(dt);
+        draw();
+      }
+    }
+    requestAnimationFrame(function(ts){ last = ts; loop(ts); });
+
+    function setTarget(ev){
+      var rect = cv.getBoundingClientRect();
+      var p = ev.touches ? ev.touches[0] : ev;
+      G.tx = (p.clientX - rect.left) * (W / rect.width);
+      G.ty = (p.clientY - rect.top) * (H / rect.height);
+    }
+    cv.addEventListener('mousemove', function(e){ if (G && G.running) setTarget(e); });
+    cv.addEventListener('touchmove', function(e){
+      if (G && G.running){ setTarget(e); if (e.cancelable) e.preventDefault(); }
+    }, { passive:false });
+
+    openBtn.addEventListener('click', function(){
+      overlay.style.display = 'flex';
+      G = null;
+      msgEl.textContent = 'Комета времени ждёт запуска. Соберите цифры 2, 0, 2, 7 — и Новый год наступит!';
+      startBtn.style.display = 'inline-block';
+    });
+    startBtn.addEventListener('click', function(){
+      newGame();
+      startBtn.style.display = 'none';
+    });
+    closeBtn.addEventListener('click', function(){
+      overlay.style.display = 'none';
+      G = null;
+      anim.style.display = 'none';
+    });
+  }, 'game');
+
+  /* ================= ВОССТАНОВЛЕНИЕ ЗОЛОТА ================= */
+  init(function(){
+    try {
+      if (localStorage.getItem('ny_gold') === '1') document.body.classList.add('gold');
+    } catch(e){}
+  }, 'gold');
+
+})();
+</script>
+</body>
+</html>
